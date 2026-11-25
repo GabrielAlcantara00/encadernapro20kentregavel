@@ -1,0 +1,19 @@
+ENCADERNAPRO20K
+
+Para abrir no computador, extraia o ZIP e dê dois cliques em index.html.
+
+Para publicar, envie o ZIP ou a pasta extraída em https://vercel.com/drop.
+Se importar pelo Git, use a pasta com index.html como raiz. O projeto já
+inclui a configuração para hospedar os arquivos estáticos na Vercel.
+
+O catálogo abre sem login. Os botões preservam os endereços do Google Drive
+e o Drive continua a aplicar as permissões de cada pasta ou arquivo.
+
+links-drive.csv reúne os endereços por seção, categoria, coleção e variação.
+O catálogo do site fica em catalogo.js e as imagens ficam na pasta img.
+
+Os quatro packs pagos mantêm seus cartões. O acesso original fornecido
+exibia os packs, mas não disponibilizava os respectivos arquivos.
+
+A rota da calculadora retornou erro no site de origem. O bônus foi mantido
+com uma calculadora local baseada em custos, taxas e margem de lucro.
