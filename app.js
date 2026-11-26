@@ -102,7 +102,14 @@
   function linkPasta(link, label, nome = "") {
     if (!link) return '<span class="indisponivel">Indisponível</span>';
     const externo = link.startsWith("https://drive.google.com/");
-    return `<a class="acao" href="${escape(link)}"${externo ? ' target="_blank" rel="noopener noreferrer"' : ""}${nome ? ` aria-label="${escape(`${label} — ${nome}`)}"` : ""}>${label} ${icon(externo ? "abrir" : "seta")}</a>`;
+    return `<a class="acao" href="${escape(link)}"${externo ? ' target="_blank" rel="noopener noreferrer"' : ""}${nome ? ` aria-label="${escape(`${label} — ${nome}`)}"` : ""}>${escape(label)} ${icon(externo ? "abrir" : "seta")}</a>`;
+  }
+
+  function acoesPasta(pasta, label, nome = "", compacto = false) {
+    if (!pasta?.formatos?.length) return linkPasta(pasta?.link, label, nome);
+    return `<div class="acoes-pasta">${pasta.formatos.map((formato) =>
+      linkPasta(formato.link, compacto ? formato.nome : `${label} ${formato.nome}`, nome)
+    ).join("")}</div>`;
   }
 
   function cartaoColecao(col, categoria) {
@@ -114,7 +121,7 @@
       <div class="cartao-corpo">
         <h3><a href="${rota}">${escape(col.motivo)}</a></h3>
         <p>${escape(detalhes)}</p>
-        ${categoria ? linkPasta(pasta?.link, "Baixar", `${col.motivo} · ${col.paleta}`) : ""}
+        ${categoria ? acoesPasta(pasta, "Baixar", `${categoria.nome} · ${col.motivo} · ${col.paleta}`, true) : ""}
       </div>
     </article>`;
   }
@@ -188,10 +195,10 @@
   function linhaPasta(pasta) {
     const detalhe = [pasta.sub, arquivos(pasta.qtd)].filter(Boolean).join(" · ");
     const label = pasta.interno ? "Abrir" : pasta.video ? "Assistir" : pasta.acao || "Baixar";
-    return `<li class="pasta">
-      <span class="pasta-icone">${icon(pasta.link ? "pasta" : "cadeado")}</span>
+    return `<li class="pasta${pasta.formatos?.length ? " pasta-com-formatos" : ""}">
+      <span class="pasta-icone">${icon(pasta.link || pasta.formatos?.some((formato) => formato.link) ? "pasta" : "cadeado")}</span>
       <div class="pasta-info"><h3>${escape(pasta.nome)}</h3>${detalhe ? `<p>${escape(detalhe)}</p>` : ""}</div>
-      ${linkPasta(pasta.link, label, pasta.nome)}
+      ${acoesPasta(pasta, label, pasta.nome)}
     </li>`;
   }
 
@@ -201,14 +208,17 @@
 
   function colecao(col) {
     const pastas = (grupo) => itens.filter((item) => item.grupo === grupo && col[grupo][item.id])
-      .map((item) => ({ ...col[grupo][item.id], nome: item.nome }));
+      .map((item) => ({ nome: item.nome, ...col[grupo][item.id] }));
     return `${voltar("#/colecoes", "Todas as coleções")}
       <div class="capa-pagina capa-pagina-colecao"><div class="capa-pagina-img">${imagem(col.mini, true)}</div>
-        <div><span class="rotulo">${escape(col.id)}</span><h1>${escape(col.motivo)}</h1><p>${escape(col.paleta)}</p></div>
+        <div><span class="rotulo">${escape(col.id)}</span><h1>${escape(col.motivo)}</h1><p>${escape(col.paleta)}</p>
+          ${col.descricao ? `<p>${escape(col.descricao)}</p>` : ""}
+          ${col.link ? `<div class="colecao-acoes">${linkPasta(col.link, "Abrir coleção completa", col.motivo)}</div>` : ""}
+        </div>
       </div>
       <section class="secao secao-pastas">${cabecalho("Acervo", "")}${listaPastas(pastas("acervo"))}</section>
       <section class="secao secao-pastas">${cabecalho("Extras da coleção", "")}${listaPastas(pastas("extras"))}</section>
-      ${col.metodo?.length ? `<section class="secao secao-pastas">${cabecalho("Ficha e mockup", "")}${listaPastas(col.metodo.map((pasta) => ({ ...pasta, acao: "Abrir" })))}</section>` : ""}`;
+      ${col.metodo?.length ? `<section class="secao secao-pastas">${cabecalho(col.tituloMetodo || "Ficha e mockup", "")}${listaPastas(col.metodo.map((pasta) => ({ ...pasta, acao: "Abrir" })))}</section>` : ""}`;
   }
 
   function detalhe(item) {
