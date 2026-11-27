@@ -216,6 +216,7 @@
           ${col.link ? `<div class="colecao-acoes">${linkPasta(col.link, "Abrir coleção completa", col.motivo)}</div>` : ""}
         </div>
       </div>
+      ${col.inicio?.length ? `<section class="secao secao-pastas">${cabecalho("Comece por aqui", "")}${listaPastas(col.inicio)}</section>` : ""}
       <section class="secao secao-pastas">${cabecalho("Acervo", "")}${listaPastas(pastas("acervo"))}</section>
       <section class="secao secao-pastas">${cabecalho("Extras da coleção", "")}${listaPastas(pastas("extras"))}</section>
       ${col.metodo?.length ? `<section class="secao secao-pastas">${cabecalho(col.tituloMetodo || "Ficha e mockup", "")}${listaPastas(col.metodo.map((pasta) => ({ ...pasta, acao: "Abrir" })))}</section>` : ""}`;
