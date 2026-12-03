@@ -88,20 +88,21 @@
   }
 
   function cartaoItem(item) {
+    const compra = item.grupo === "packs" && item.checkout;
     const detalhe = item.aberto ? arquivos(item.qtd) || "Acessar" : `R$ ${item.preco} · Pack pago`;
-    return `<a class="cartao cartao-item" href="${rotaItem(item)}">
+    return `<a class="cartao cartao-item" href="${escape(compra || rotaItem(item))}"${compra ? ' target="_blank" rel="noopener noreferrer"' : ""}>
       <div class="capa-item">${miniatura(item)}</div>
       <div class="cartao-corpo">
         <h3>${escape(item.nome)}</h3>
         ${item.sub ? `<p>${escape(item.sub)}</p>` : ""}
-        <span class="cartao-rodape"><span>${escape(detalhe)}</span><span class="cartao-seta">${icon(item.aberto ? "seta" : "cadeado")}</span></span>
+        <span class="cartao-rodape${compra ? " cartao-compra" : ""}"><span>${escape(detalhe)}</span>${compra ? `<span class="acao">Comprar ${icon("abrir")}</span>` : `<span class="cartao-seta">${icon(item.aberto ? "seta" : "cadeado")}</span>`}</span>
       </div>
     </a>`;
   }
 
   function linkPasta(link, label, nome = "") {
     if (!link) return '<span class="indisponivel">Indisponível</span>';
-    const externo = link.startsWith("https://drive.google.com/");
+    const externo = /^https?:\/\//.test(link);
     return `<a class="acao" href="${escape(link)}"${externo ? ' target="_blank" rel="noopener noreferrer"' : ""}${nome ? ` aria-label="${escape(`${label} — ${nome}`)}"` : ""}>${escape(label)} ${icon(externo ? "abrir" : "seta")}</a>`;
   }
 
@@ -223,6 +224,10 @@
   }
 
   function detalhe(item) {
+    if (item.grupo === "packs" && item.checkout) {
+      return `${voltar("#/inicio/packs")}${capa(item)}
+        <div class="colecao-acoes">${linkPasta(item.checkout, `Comprar por R$ ${item.preco}`, item.nome)}</div>`;
+    }
     return `${voltar(`#/inicio/${item.grupo}`)}${capa(item)}
       ${item.aberto ? "" : '<p class="vazio">Os arquivos deste pack pago não estão disponíveis neste catálogo.</p>'}
       ${listaPastas(item.pastas || [])}`;
