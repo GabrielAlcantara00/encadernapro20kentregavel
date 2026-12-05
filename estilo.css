@@ -112,6 +112,11 @@ main { min-height: 68vh; padding-bottom: clamp(58px, 8vw, 100px); }
 .cartao-seta .icone { width: .92rem; height: .92rem; }
 .cartao-colecao .capa-colecao { position: relative; display: block; flex: none; background: #2b1e29; aspect-ratio: 300 / 392; }
 .capa-colecao img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: center; }
+.selo-novidade { display: inline-flex; align-items: center; gap: 5px; width: fit-content; padding: 7px 10px; border: 1px solid #ffb2d4; border-radius: 100px; background: var(--rosa); color: #270b1c; font-size: .65rem; line-height: 1; font-weight: 700; letter-spacing: .055em; text-transform: uppercase; }
+.selo-novidade .icone { width: .8rem; height: .8rem; }
+.cartao-corpo > .selo-novidade { margin-bottom: 10px; }
+.colecao-novidade { border-color: #b75582; }
+.capa-pagina-colecao .selo-novidade { margin-bottom: 12px; }
 .cartao-colecao h3 a:hover { color: var(--rosa); }
 .cartao-colecao .cartao-corpo > .acao { align-self: flex-start; margin-top: 13px; }
 .acoes-pasta { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; }

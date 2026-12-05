@@ -50,6 +50,7 @@
     <span>EncadernaPro<span class="marca-destaque">20k</span></span>
   </a>`;
   const imagem = (path, eager = false) => `<img src="${escape(path)}" alt="" decoding="async"${eager ? "" : ' loading="lazy"'}>`;
+  const seloNovidade = (col) => col.novidade ? `<span class="selo-novidade">${icon("brilho")} Novidade</span>` : "";
   const miniatura = (item, eager = false) => item.capa
     ? imagem(item.capa, eager)
     : `<span class="azulejo ${escape(item.cor || "")}">${icon(item.icone || "livro")}</span>`;
@@ -117,9 +118,10 @@
     const rota = rotaColecao(col.id);
     const pasta = categoria ? col[categoria.grupo][categoria.id] : null;
     const detalhes = [col.paleta, arquivos(pasta?.qtd)].filter(Boolean).join(" · ");
-    return `<article class="cartao cartao-colecao">
+    return `<article class="cartao cartao-colecao${col.novidade ? " colecao-novidade" : ""}">
       <a class="capa-colecao" href="${rota}" aria-label="${escape(`Ver coleção ${col.motivo} · ${col.paleta}`)}">${imagem(col.mini)}</a>
       <div class="cartao-corpo">
+        ${seloNovidade(col)}
         <h3><a href="${rota}">${escape(col.motivo)}</a></h3>
         <p>${escape(detalhes)}</p>
         ${categoria ? acoesPasta(pasta, "Baixar", `${categoria.nome} · ${col.motivo} · ${col.paleta}`, true) : ""}
@@ -212,7 +214,7 @@
       .map((item) => ({ nome: item.nome, ...col[grupo][item.id] }));
     return `${voltar("#/colecoes", "Todas as coleções")}
       <div class="capa-pagina capa-pagina-colecao"><div class="capa-pagina-img">${imagem(col.mini, true)}</div>
-        <div><span class="rotulo">${escape(col.id)}</span><h1>${escape(col.motivo)}</h1><p>${escape(col.paleta)}</p>
+        <div>${seloNovidade(col)}<span class="rotulo">${escape(col.id)}</span><h1>${escape(col.motivo)}</h1><p>${escape(col.paleta)}</p>
           ${col.descricao ? `<p>${escape(col.descricao)}</p>` : ""}
           ${col.link ? `<div class="colecao-acoes">${linkPasta(col.link, "Abrir coleção completa", col.motivo)}</div>` : ""}
         </div>
