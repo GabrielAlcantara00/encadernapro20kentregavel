@@ -118,13 +118,16 @@
     const rota = rotaColecao(col.id);
     const pasta = categoria ? col[categoria.grupo][categoria.id] : null;
     const detalhes = [col.paleta, arquivos(pasta?.qtd)].filter(Boolean).join(" · ");
+    const acoes = pasta?.modelos
+      ? linkPasta(`${rota}/${categoria.id}`, `${pasta.modelos.length} modelos`, `${categoria.nome} · ${col.motivo}`)
+      : categoria ? acoesPasta(pasta, "Baixar", `${categoria.nome} · ${col.motivo} · ${col.paleta}`, true) : "";
     return `<article class="cartao cartao-colecao${col.novidade ? " colecao-novidade" : ""}">
       <a class="capa-colecao" href="${rota}" aria-label="${escape(`Ver coleção ${col.motivo} · ${col.paleta}`)}">${imagem(col.mini)}</a>
       <div class="cartao-corpo">
         ${seloNovidade(col)}
         <h3><a href="${rota}">${escape(col.motivo)}</a></h3>
         <p>${escape(detalhes)}</p>
-        ${categoria ? acoesPasta(pasta, "Baixar", `${categoria.nome} · ${col.motivo} · ${col.paleta}`, true) : ""}
+        ${acoes}
       </div>
     </article>`;
   }
@@ -156,7 +159,7 @@
           <a class="botao-contorno" href="#/colecoes">Ver todas as coleções ${icon("seta")}</a>
         </div>
         ${filtros("#/colecoes", "")}
-        ${grade(data.colecoes.slice(0, 8), (col) => cartaoColecao(col), "grade-colecoes")}
+        ${grade(data.colecoes.slice(0, 10), (col) => cartaoColecao(col), "grade-colecoes grade-cinco")}
       </section>
       <section class="secao" id="extras">
         ${cabecalho("Categorias extras", "")}
@@ -198,7 +201,8 @@
   function linhaPasta(pasta) {
     const detalhe = [pasta.sub, arquivos(pasta.qtd)].filter(Boolean).join(" · ");
     const label = pasta.interno ? "Abrir" : pasta.video ? "Assistir" : pasta.acao || "Baixar";
-    return `<li class="pasta${pasta.formatos?.length ? " pasta-com-formatos" : ""}">
+    const ancora = pasta.ancora ? ` id="modelos-${escape(pasta.ancora)}"` : "";
+    return `<li${ancora} class="pasta${pasta.formatos?.length ? " pasta-com-formatos" : ""}">
       <span class="pasta-icone">${icon(pasta.link || pasta.formatos?.some((formato) => formato.link) ? "pasta" : "cadeado")}</span>
       <div class="pasta-info"><h3>${escape(pasta.nome)}</h3>${detalhe ? `<p>${escape(detalhe)}</p>` : ""}</div>
       ${acoesPasta(pasta, label, pasta.nome)}
@@ -211,7 +215,12 @@
 
   function colecao(col) {
     const pastas = (grupo) => itens.filter((item) => item.grupo === grupo && col[grupo][item.id])
-      .map((item) => ({ nome: item.nome, ...col[grupo][item.id] }));
+      .flatMap((item) => {
+        const pasta = col[grupo][item.id];
+        if (!pasta.modelos) return [{ nome: item.nome, ...pasta }];
+        return pasta.modelos.map((modelo, i) => i === 0 ? { ...modelo, ancora: item.id } : modelo);
+      });
+    const extras = pastas("extras");
     return `${voltar("#/colecoes", "Todas as coleções")}
       <div class="capa-pagina capa-pagina-colecao"><div class="capa-pagina-img">${imagem(col.mini, true)}</div>
         <div>${seloNovidade(col)}<span class="rotulo">${escape(col.id)}</span><h1>${escape(col.motivo)}</h1><p>${escape(col.paleta)}</p>
@@ -221,7 +230,7 @@
       </div>
       ${col.inicio?.length ? `<section class="secao secao-pastas">${cabecalho("Comece por aqui", "")}${listaPastas(col.inicio)}</section>` : ""}
       <section class="secao secao-pastas">${cabecalho("Acervo", "")}${listaPastas(pastas("acervo"))}</section>
-      <section class="secao secao-pastas">${cabecalho("Extras da coleção", "")}${listaPastas(pastas("extras"))}</section>
+      ${extras.length ? `<section class="secao secao-pastas">${cabecalho("Extras da coleção", "")}${listaPastas(extras)}</section>` : ""}
       ${col.metodo?.length ? `<section class="secao secao-pastas">${cabecalho(col.tituloMetodo || "Ficha e mockup", "")}${listaPastas(col.metodo.map((pasta) => ({ ...pasta, acao: "Abrir" })))}</section>` : ""}`;
   }
 
@@ -342,7 +351,9 @@
       main.dataset.pagina = html ? "interna" : "inicio";
     }
     document.title = titulo ? `${titulo} · ${site}` : site;
-    if (!html && secao) document.getElementById(secao).scrollIntoView();
+    const modelos = pagina === "colecao" && tema && document.getElementById(`modelos-${tema}`);
+    if (modelos) modelos.scrollIntoView();
+    else if (!html && secao) document.getElementById(secao).scrollIntoView();
     else window.scrollTo(0, 0);
   }
 
